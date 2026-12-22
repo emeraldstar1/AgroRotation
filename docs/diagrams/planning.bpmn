@@ -1,0 +1,252 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_Rotation" targetNamespace="https://github.com/emeraldstar1/AgroRotation">
+  <bpmn:process id="Process_Rotation" name="Назначение культуры" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Rotation">
+      <bpmn:lane id="Lane_user" name="Пользователь">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>decision</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>save</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>view</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_service" name="Веб-сервис">
+        <bpmn:flowNodeRef>params</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gparams</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>errparams</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>calc</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gwarn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gvalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>errsave</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>persist</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Начало">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="choose" name="Выбрать поле, год и культуру">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:incoming>f15</bpmn:incoming>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="params" name="Проверить поле и год">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gparams" name="Параметры допустимы?">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="errparams" name="Показать ошибку параметров">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="calc" name="Рассчитать варианты и предупреждения">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gwarn" name="Есть предупреждения?">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="decision" name="Изменить культуру?">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="save" name="Сохранить назначение">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:incoming>f11</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="validate" name="Проверить данные записи">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:outgoing>f13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gvalid" name="Данные допустимы?">
+      <bpmn:incoming>f13</bpmn:incoming>
+      <bpmn:outgoing>f14</bpmn:outgoing>
+      <bpmn:outgoing>f16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="errsave" name="Показать ошибки формы">
+      <bpmn:incoming>f14</bpmn:incoming>
+      <bpmn:outgoing>f15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="persist" name="Записать в SQLite и вернуть план">
+      <bpmn:incoming>f16</bpmn:incoming>
+      <bpmn:outgoing>f17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="view" name="Увидеть обновлённую матрицу">
+      <bpmn:incoming>f17</bpmn:incoming>
+      <bpmn:outgoing>f18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="end" name="Готово">
+      <bpmn:incoming>f18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="choose" />
+    <bpmn:sequenceFlow id="f2" sourceRef="choose" targetRef="params" />
+    <bpmn:sequenceFlow id="f3" sourceRef="params" targetRef="gparams" />
+    <bpmn:sequenceFlow id="f4" sourceRef="gparams" targetRef="errparams" name="Нет" />
+    <bpmn:sequenceFlow id="f5" sourceRef="errparams" targetRef="choose" name="Исправить" />
+    <bpmn:sequenceFlow id="f6" sourceRef="gparams" targetRef="calc" name="Да" />
+    <bpmn:sequenceFlow id="f7" sourceRef="calc" targetRef="gwarn" />
+    <bpmn:sequenceFlow id="f8" sourceRef="gwarn" targetRef="decision" name="Да" />
+    <bpmn:sequenceFlow id="f9" sourceRef="gwarn" targetRef="save" name="Нет" />
+    <bpmn:sequenceFlow id="f10" sourceRef="decision" targetRef="choose" name="Да" />
+    <bpmn:sequenceFlow id="f11" sourceRef="decision" targetRef="save" name="Нет" />
+    <bpmn:sequenceFlow id="f12" sourceRef="save" targetRef="validate" />
+    <bpmn:sequenceFlow id="f13" sourceRef="validate" targetRef="gvalid" />
+    <bpmn:sequenceFlow id="f14" sourceRef="gvalid" targetRef="errsave" name="Нет" />
+    <bpmn:sequenceFlow id="f15" sourceRef="errsave" targetRef="choose" name="Исправить" />
+    <bpmn:sequenceFlow id="f16" sourceRef="gvalid" targetRef="persist" name="Да" />
+    <bpmn:sequenceFlow id="f17" sourceRef="persist" targetRef="view" />
+    <bpmn:sequenceFlow id="f18" sourceRef="view" targetRef="end" />
+  </bpmn:process>
+  <bpmn:collaboration id="Collaboration_Rotation">
+    <bpmn:participant id="Participant_Rotation" name="Планирование севооборота" processRef="Process_Rotation" />
+  </bpmn:collaboration>
+  <bpmndi:BPMNDiagram id="Diagram_Rotation">
+    <bpmndi:BPMNPlane id="Plane_Rotation" bpmnElement="Collaboration_Rotation">
+      <bpmndi:BPMNShape id="Participant_Rotation_di" bpmnElement="Participant_Rotation">
+        <dc:Bounds x="20" y="70" width="1230" height="1120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_user_di" bpmnElement="Lane_user">
+        <dc:Bounds x="20" y="70" width="430" height="1120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_service_di" bpmnElement="Lane_service">
+        <dc:Bounds x="450" y="70" width="800" height="1120" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="120" y="145" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="choose_di" bpmnElement="choose">
+        <dc:Bounds x="100" y="235" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="params_di" bpmnElement="params">
+        <dc:Bounds x="570" y="235" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gparams_di" bpmnElement="gparams">
+        <dc:Bounds x="655" y="355" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="errparams_di" bpmnElement="errparams">
+        <dc:Bounds x="930" y="342" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="calc_di" bpmnElement="calc">
+        <dc:Bounds x="570" y="465" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gwarn_di" bpmnElement="gwarn">
+        <dc:Bounds x="655" y="595" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="decision_di" bpmnElement="decision">
+        <dc:Bounds x="185" y="595" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="save_di" bpmnElement="save">
+        <dc:Bounds x="100" y="745" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="validate_di" bpmnElement="validate">
+        <dc:Bounds x="570" y="745" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gvalid_di" bpmnElement="gvalid">
+        <dc:Bounds x="655" y="865" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="errsave_di" bpmnElement="errsave">
+        <dc:Bounds x="930" y="852" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="persist_di" bpmnElement="persist">
+        <dc:Bounds x="570" y="985" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="view_di" bpmnElement="view">
+        <dc:Bounds x="100" y="985" width="220" height="75" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="192" y="1120" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="138" y="181" />
+        <di:waypoint x="138" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="320" y="272" />
+        <di:waypoint x="570" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="680" y="310" />
+        <di:waypoint x="680" y="355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="705" y="380" />
+        <di:waypoint x="930" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="1040" y="342" />
+        <di:waypoint x="1040" y="205" />
+        <di:waypoint x="210" y="205" />
+        <di:waypoint x="210" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="680" y="405" />
+        <di:waypoint x="680" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="680" y="540" />
+        <di:waypoint x="680" y="595" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="655" y="620" />
+        <di:waypoint x="235" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="680" y="645" />
+        <di:waypoint x="680" y="700" />
+        <di:waypoint x="250" y="700" />
+        <di:waypoint x="250" y="745" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="185" y="620" />
+        <di:waypoint x="55" y="620" />
+        <di:waypoint x="55" y="272" />
+        <di:waypoint x="100" y="272" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11">
+        <di:waypoint x="210" y="645" />
+        <di:waypoint x="210" y="745" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12">
+        <di:waypoint x="320" y="782" />
+        <di:waypoint x="570" y="782" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13">
+        <di:waypoint x="680" y="820" />
+        <di:waypoint x="680" y="865" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14">
+        <di:waypoint x="705" y="890" />
+        <di:waypoint x="930" y="890" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15">
+        <di:waypoint x="1150" y="890" />
+        <di:waypoint x="1200" y="890" />
+        <di:waypoint x="1200" y="110" />
+        <di:waypoint x="250" y="110" />
+        <di:waypoint x="250" y="235" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16">
+        <di:waypoint x="680" y="915" />
+        <di:waypoint x="680" y="985" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17">
+        <di:waypoint x="570" y="1022" />
+        <di:waypoint x="320" y="1022" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18">
+        <di:waypoint x="210" y="1060" />
+        <di:waypoint x="210" y="1120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
